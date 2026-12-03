@@ -67,7 +67,7 @@
     <div class="play-main card">
       <div class="play-top">
         <div class="mode-switch" role="tablist" aria-label="Game mode">
-          <button role="tab" class="mode-tab active" id="modeDaily" aria-selected="true">Daily <span class="mode-num" id="dailyNum"></span></button>
+          <button role="tab" class="mode-tab active" id="modeDaily" aria-selected="true">Daily</button>
           <button role="tab" class="mode-tab" id="modeEndless" aria-selected="false">Endless</button>
         </div>
         <div class="guess-counter" id="guessCounter">0 / 15</div>
@@ -158,7 +158,6 @@
   </section>
 
   <footer class="site-foot">
-    <span>FaunaGuessr · a Bone To Pick Studios game, sibling of <a href="https://dinoguessr.fun" target="_blank" rel="noopener">DinoGuessr</a></span>
     <!-- Background photo credit (cross-fades with the slideshow) -->
     <span class="photo-credit" id="photoCredit" aria-live="off">
       <span class="photo-credit-layer" id="photoCreditA"></span>
@@ -260,19 +259,9 @@
     <div class="setting">
       <div>
         <label for="adaptiveToggle">Match UI to background</label>
-        <p>Buttons, headers and outlines take on the background picture's colour.</p>
+        <p>Buttons, headers, logo and outlines take on the background picture's colour.</p>
       </div>
       <label class="switch"><input type="checkbox" id="adaptiveToggle" checked><span></span></label>
-    </div>
-    <div class="setting">
-      <div>
-        <label for="dimRange">Background darkening</label>
-        <p>How much the background picture is darkened.</p>
-      </div>
-      <div class="range-wrap">
-        <input type="range" class="range" id="dimRange" min="0" max="60" step="5" value="10">
-        <span class="setting-value" id="dimValue">10%</span>
-      </div>
     </div>
     <div class="setting">
       <div>
