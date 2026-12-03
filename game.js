@@ -786,17 +786,14 @@
   /* ---------------- SETTINGS ---------------- */
   const root = document.documentElement;
   const settings = Object.assign(
-    { slideshow: true, adaptive: true, dim: 10, colorblind: "none" },
+    { slideshow: true, adaptive: true, colorblind: "none" },
     readJSON(STORE.settings, {})
   );
+  delete settings.dim;   // background darkening is fixed at 60% (see --dim in styles.css)
   function saveSettings() { writeJSON(STORE.settings, settings); }
   function applyColorblind() {
     root.classList.remove("cb-deuteranopia", "cb-protanopia", "cb-tritanopia");
     if (settings.colorblind !== "none") root.classList.add("cb-" + settings.colorblind);
-  }
-  function applyDim() {
-    root.style.setProperty("--dim", String(settings.dim / 100));
-    $("dimValue").textContent = settings.dim + "%";
   }
 
   // Theme: the inline script in <head> already applied it before paint; this keeps the toggle in sync.
@@ -809,7 +806,6 @@
 
   $("slideshowToggle").checked = settings.slideshow;
   $("adaptiveToggle").checked = settings.adaptive;
-  $("dimRange").value = settings.dim;
   $("colorblindSelect").value = settings.colorblind;
   $("slideshowToggle").addEventListener("change", (e) => {
     settings.slideshow = e.target.checked;
@@ -820,11 +816,6 @@
     settings.adaptive = e.target.checked;
     saveSettings();
     applyHues();
-  });
-  $("dimRange").addEventListener("input", (e) => {
-    settings.dim = Number(e.target.value);
-    saveSettings();
-    applyDim();
   });
   $("colorblindSelect").addEventListener("change", (e) => {
     settings.colorblind = e.target.value;
@@ -914,7 +905,8 @@
     return p;
   }
   /* Two hues come from the photo (see the top of styles.css):
-       --brand-hue  "Guessr" + studio logo, always
+       --brand-hue  "Guessr" + studio logo, follows the photo when
+                    "Match UI to background" is on; matches the UI hue when off
        --hue        the whole interface, when "Match UI to background" is on
      Defaults (no photo / unreadable photo): green UI, ochre brand. */
   const DEFAULT_HUE = 155, DEFAULT_BRAND_HUE = 36;
@@ -925,8 +917,10 @@
      The fade is only switched on for this change, so the light/dark toggle
      stays instant. */
   function applyHues() {
-    const brand = String(photoHue == null ? DEFAULT_BRAND_HUE : photoHue);
     const ui = String(photoHue != null && settings.adaptive ? photoHue : DEFAULT_HUE);
+    // Brand (logo + "Guessr"): follows the photo when adaptive is on; when it's
+    // off it matches the rest of the UI exactly (or the ochre default pre-photo).
+    const brand = String(settings.adaptive ? (photoHue != null ? photoHue : DEFAULT_BRAND_HUE) : ui);
     if (root.style.getPropertyValue("--brand-hue") === brand && root.style.getPropertyValue("--hue") === ui) return;
     root.classList.add("hue-fading");
     root.style.setProperty("--brand-hue", brand);
@@ -1045,9 +1039,7 @@
 
   /* ---------------- BOOT ---------------- */
   applyColorblind();
-  applyDim();
   startSlideshow();
-  $("dailyNum").textContent = "#" + Math.max(1, dayNumber() + 1);
   setMode("daily");
   if (!localStorage.getItem(STORE.seenRules)) openOverlay("rulesOverlay");
 
@@ -1055,7 +1047,6 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden || !states.daily || states.daily.day === dayNumber()) return;
     states.daily = null;
-    $("dailyNum").textContent = "#" + Math.max(1, dayNumber() + 1);
     if (mode === "daily") { mode = ""; setMode("daily"); }
   });
 })();
