@@ -162,11 +162,16 @@ a { color: var(--teal); }
 }
 body:not(.has-bg) .bg-wash { display: none; }
 
-/* Photo credit: plain text in the footer; two stacked layers cross-fade. */
-.photo-credit { display: inline-grid; justify-items: end; pointer-events: none; }
+/* Photo credit: plain text in the footer; two stacked layers cross-fade.
+   Always anchored to the left edge of the container above it: the layers are
+   absolutely positioned inside a full-width, zero-height wrapper so differing
+   text lengths never shift the alignment during the fade. */
+.photo-credit { position: relative; width: 100%; height: 1.2em; pointer-events: none; }
 .photo-credit-layer {
-  grid-area: 1 / 1;
-  white-space: nowrap;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
   opacity: 0;
   transition: opacity 1.6s ease;
 }
@@ -439,9 +444,10 @@ html.dark .icon-moon { display: none; }
 .stat-strip dd { margin: 0; font-weight: 600; color: var(--ink-2); }
 
 /* ---------------- Field card (last guess) ---------------- */
-.field-card { padding: 14px; display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
+.field-card { padding: 14px; display: flex; gap: 14px; align-items: stretch; min-width: 0; }
 .field-photo {
   flex: 0 0 104px;
+  align-self: flex-start; /* keep the square shape even when the card stretches taller */ 
   height: 104px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
@@ -454,20 +460,21 @@ html.dark .icon-moon { display: none; }
 .field-photo.has-img img { display: block; }
 .field-photo.has-img .field-photo-empty { display: none; }
 .field-photo-empty { font-weight: 700; font-size: 2.2rem; color: var(--ink-3); }
-.field-body { min-width: 0; flex: 1 1 auto; }
+.field-body { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
 .field-name { font-weight: 700; font-size: 1.15rem; line-height: 1.2; color: var(--heading); }
 .field-sci { font-style: italic; color: var(--ink-2); font-size: 0.88rem; }
 .field-text {
   margin: 6px 0;
   font-size: 0.85rem;
   color: var(--ink-2);
+  flex: 1 1 auto;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.field-link { font-size: 0.84rem; font-weight: 600; }
+.field-link { margin-top: auto; font-size: 0.78rem; font-weight: 600; opacity: 0.9; }
 
 /* ---------------- Board ---------------- */
 .board-wrap { padding: 0 0 12px; overflow: hidden; }
@@ -907,7 +914,7 @@ kbd {
   .board-row .tile-species { box-shadow: -9px 0 0 var(--surface), 7px 0 0 var(--surface); }
 
   .site-foot { flex-direction: column; align-items: center; text-align: center; }
-  .photo-credit { justify-items: center; }
+  .photo-credit-layer { text-align: center; }
   .legend-row { grid-template-columns: 1fr 1fr; row-gap: 10px; }
   .legend-row .legend { grid-column: 1 / -1; grid-row: 1; }
   .text-modal { padding: 18px 16px; }
